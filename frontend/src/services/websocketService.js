@@ -23,6 +23,7 @@ export function createSubtitleSocket({
 
   const api = {
     onSubtitle: () => {},
+    onError: () => {},
     connect() {
       socket.onopen = () => {
         socket.send(
@@ -35,6 +36,9 @@ export function createSubtitleSocket({
             sourceLanguage: sourceLanguage || "auto",
             mimeType: "audio/wav",
             minChunks: 1,
+            maxPendingChunks: 3,
+            maxBatchChunks: 2,
+            maxForceChunks: 2,
           }),
         );
       };
@@ -43,6 +47,11 @@ export function createSubtitleSocket({
         const payload = JSON.parse(event.data);
         if (payload.event === "subtitle") {
           api.onSubtitle(payload);
+          return;
+        }
+
+        if (payload.event === "error") {
+          api.onError(payload);
         }
       };
 

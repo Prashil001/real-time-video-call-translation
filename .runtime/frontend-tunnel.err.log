@@ -1,36 +1,21 @@
-2026-04-08T09:33:19Z INF Thank you for trying Cloudflare Tunnel. Doing so, without a Cloudflare account, is a quick way to experiment and try it out. However, be aware that these account-less Tunnels have no uptime guarantee, are subject to the Cloudflare Online Services Terms of Use (https://www.cloudflare.com/website-terms/), and Cloudflare reserves the right to investigate your use of Tunnels for violations of such terms. If you intend to use Tunnels in production you should use a pre-created named tunnel by following: https://developers.cloudflare.com/cloudflare-one/connections/connect-apps
-2026-04-08T09:33:19Z INF Requesting new quick Tunnel on trycloudflare.com...
-2026-04-08T09:33:24Z INF +--------------------------------------------------------------------------------------------+
-2026-04-08T09:33:24Z INF |  Your quick Tunnel has been created! Visit it at (it may take some time to be reachable):  |
-2026-04-08T09:33:24Z INF |  https://writings-motels-fares-confidentiality.trycloudflare.com                           |
-2026-04-08T09:33:24Z INF +--------------------------------------------------------------------------------------------+
-2026-04-08T09:33:24Z INF Cannot determine default configuration path. No file [config.yml config.yaml] in [~/.cloudflared ~/.cloudflare-warp ~/cloudflare-warp]
-2026-04-08T09:33:24Z INF Version 2026.3.0 (Checksum 59b12880b24af581cf5b1013db601c7d843b9b097e9c78aa5957c7f39f741885)
-2026-04-08T09:33:24Z INF GOOS: windows, GOVersion: go1.24.13, GoArch: amd64
-2026-04-08T09:33:24Z INF Settings: map[ha-connections:1 protocol:quic url:http://127.0.0.1:5173]
-2026-04-08T09:33:24Z INF cloudflared will not automatically update on Windows systems.
-2026-04-08T09:33:24Z INF Generated Connector ID: b18c5093-dcf4-4ec7-90f5-68ea4075b7fc
-2026-04-08T09:33:24Z INF Initial protocol quic
-2026-04-08T09:33:24Z INF ICMP proxy will use 10.40.11.190 as source for IPv4
-2026-04-08T09:33:24Z INF ICMP proxy will use fe80::3abf:3e41:87b1:a25 in zone Wi-Fi as source for IPv6
-2026-04-08T09:33:24Z INF cloudflared does not support loading the system root certificate pool on Windows. Please use --origin-ca-pool <PATH> to specify the path to the certificate pool
-2026-04-08T09:33:24Z INF ICMP proxy will use 10.40.11.190 as source for IPv4
-2026-04-08T09:33:24Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveP256] connIndex=0 event=0 ip=198.41.192.57
-2026-04-08T09:33:24Z INF ICMP proxy will use fe80::3abf:3e41:87b1:a25 in zone Wi-Fi as source for IPv6
-2026-04-08T09:33:24Z INF Starting metrics server on 127.0.0.1:20242/metrics
-2026-04-08T09:33:25Z INF Registered tunnel connection connIndex=0 connection=0e4540d6-98fb-4a0f-ba90-350eea7ef46d event=0 ip=198.41.192.57 location=bom03 protocol=quic
-2026-04-08T09:35:47Z ERR  error="Incoming request ended abruptly: context canceled" connIndex=0 event=1 ingressRule=0 originService=http://127.0.0.1:5173
-2026-04-08T09:35:47Z ERR Request failed error="Incoming request ended abruptly: context canceled" connIndex=0 dest=https://writings-motels-fares-confidentiality.trycloudflare.com/node_modules/.vite/deps/chunk-BUSYA2B4.js?v=7db899c0 event=0 ip=198.41.192.57 type=http
-2026-04-08T09:35:47Z ERR  error="stream 405 canceled by remote with error code 0" connIndex=0 event=1 ingressRule=0 originService=http://127.0.0.1:5173
-2026-04-08T09:35:47Z ERR Request failed error="stream 405 canceled by remote with error code 0" connIndex=0 dest=https://writings-motels-fares-confidentiality.trycloudflare.com/node_modules/.vite/deps/chunk-PYPE4BMF.js?v=7db899c0 event=0 ip=198.41.192.57 type=http
-2026-04-08T09:42:39Z ERR  error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:5173: connectex: No connection could be made because the target machine actively refused it." connIndex=0 event=1 ingressRule=0 originService=http://127.0.0.1:5173
-2026-04-08T09:42:39Z ERR Request failed error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp 127.0.0.1:5173: connectex: No connection could be made because the target machine actively refused it." connIndex=0 dest=https://writings-motels-fares-confidentiality.trycloudflare.com/ event=0 ip=198.41.192.57 type=ws
-2026-04-08T09:42:44Z INF Initiating graceful shutdown due to signal terminated ...
-2026-04-08T09:42:45Z ERR failed to run the datagram handler error="context canceled" connIndex=0 event=0 ip=198.41.192.57
-2026-04-08T09:42:45Z ERR failed to serve tunnel connection error="accept stream listener encountered a failure while serving" connIndex=0 event=0 ip=198.41.192.57
-2026-04-08T09:42:45Z ERR Serve tunnel error error="accept stream listener encountered a failure while serving" connIndex=0 event=0 ip=198.41.192.57
-2026-04-08T09:42:45Z INF Retrying connection in up to 1s connIndex=0 event=0 ip=198.41.192.57
-2026-04-08T09:42:45Z ERR Connection terminated connIndex=0
-2026-04-08T09:42:45Z ERR no more connections active and exiting
-2026-04-08T09:42:45Z INF Tunnel server stopped
-2026-04-08T09:42:45Z INF Metrics server stopped
+2026-04-08T18:44:47Z INF Thank you for trying Cloudflare Tunnel. Doing so, without a Cloudflare account, is a quick way to experiment and try it out. However, be aware that these account-less Tunnels have no uptime guarantee, are subject to the Cloudflare Online Services Terms of Use (https://www.cloudflare.com/website-terms/), and Cloudflare reserves the right to investigate your use of Tunnels for violations of such terms. If you intend to use Tunnels in production you should use a pre-created named tunnel by following: https://developers.cloudflare.com/cloudflare-one/connections/connect-apps
+2026-04-08T18:44:47Z INF Requesting new quick Tunnel on trycloudflare.com...
+2026-04-08T18:44:51Z INF +--------------------------------------------------------------------------------------------+
+2026-04-08T18:44:51Z INF |  Your quick Tunnel has been created! Visit it at (it may take some time to be reachable):  |
+2026-04-08T18:44:51Z INF |  https://hunting-blessed-dev-spanking.trycloudflare.com                                    |
+2026-04-08T18:44:51Z INF +--------------------------------------------------------------------------------------------+
+2026-04-08T18:44:51Z INF Cannot determine default configuration path. No file [config.yml config.yaml] in [~/.cloudflared ~/.cloudflare-warp ~/cloudflare-warp]
+2026-04-08T18:44:51Z INF Version 2026.3.0 (Checksum 59b12880b24af581cf5b1013db601c7d843b9b097e9c78aa5957c7f39f741885)
+2026-04-08T18:44:51Z INF GOOS: windows, GOVersion: go1.24.13, GoArch: amd64
+2026-04-08T18:44:51Z INF Settings: map[ha-connections:1 protocol:quic url:http://127.0.0.1:5173]
+2026-04-08T18:44:51Z INF cloudflared will not automatically update on Windows systems.
+2026-04-08T18:44:51Z INF Generated Connector ID: ebcdcdf8-3ac3-4b8a-afaf-b5aee6a98e92
+2026-04-08T18:44:51Z INF Initial protocol quic
+2026-04-08T18:44:51Z INF ICMP proxy will use 10.40.11.190 as source for IPv4
+2026-04-08T18:44:51Z INF ICMP proxy will use fe80::3abf:3e41:87b1:a25 in zone Wi-Fi as source for IPv6
+2026-04-08T18:44:51Z INF cloudflared does not support loading the system root certificate pool on Windows. Please use --origin-ca-pool <PATH> to specify the path to the certificate pool
+2026-04-08T18:44:51Z INF ICMP proxy will use 10.40.11.190 as source for IPv4
+2026-04-08T18:44:51Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveP256] connIndex=0 event=0 ip=198.41.192.7
+2026-04-08T18:44:51Z INF ICMP proxy will use fe80::3abf:3e41:87b1:a25 in zone Wi-Fi as source for IPv6
+2026-04-08T18:44:51Z INF Starting metrics server on 127.0.0.1:20242/metrics
+2026-04-08T18:44:51Z INF Registered tunnel connection connIndex=0 connection=1468a1a0-ca99-48b5-b73b-4df03e82d453 event=0 ip=198.41.192.7 location=bom06 protocol=quic

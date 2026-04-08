@@ -19,6 +19,8 @@ export default function VideoTile({ label, stream, subtitle, muted = false }) {
   }, []);
 
   const delayMs = subtitle?.emittedAtMs ? Math.max(0, nowMs - subtitle.emittedAtMs) : null;
+  const sourceLanguage = subtitle?.sourceLanguage?.toUpperCase?.() || "SRC";
+  const targetLanguage = subtitle?.targetLanguage?.toUpperCase?.() || "TGT";
 
   return (
     <article className="video-tile">
@@ -29,14 +31,24 @@ export default function VideoTile({ label, stream, subtitle, muted = false }) {
       </div>
 
       <div className="subtitle-overlay">
-        <p>{subtitle?.translatedText || "Listening for live translation..."}</p>
+        <p>{subtitle?.translatedText || subtitle?.originalText || "Listening for live translation..."}</p>
+        {subtitle?.originalText ? (
+          <span>
+            STT ({sourceLanguage}): {subtitle.originalText}
+          </span>
+        ) : null}
+        {subtitle?.translatedText ? (
+          <span>
+            Translation ({targetLanguage}): {subtitle.translatedText}
+          </span>
+        ) : null}
         {delayMs !== null ? (
           <small>
             Delay: {delayMs} ms
             {subtitle?.processingMs ? ` | Processing: ${subtitle.processingMs} ms` : ""}
           </small>
         ) : null}
-        {subtitle?.originalText ? <span>{subtitle.originalText}</span> : null}
+        {subtitle?.translationError ? <small>{subtitle.translationError}</small> : null}
       </div>
     </article>
   );

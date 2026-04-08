@@ -26,17 +26,13 @@ LANGUAGE_TO_HELSINKI = {
 class TranslationService:
     def __init__(self) -> None:
         self.default_model = os.getenv("TRANSLATION_MODEL", "facebook/nllb-200-distilled-600M")
-        self.executor = ThreadPoolExecutor(max_workers=int(os.getenv("TRANSLATION_WORKERS", "2")))
+        self.executor = ThreadPoolExecutor(max_workers=int(os.getenv("TRANSLATION_WORKERS", "1")))
         self.device = 0 if torch.cuda.is_available() and os.getenv("TRANSLATION_DEVICE", "auto") != "cpu" else -1
         self._pipelines: dict[str, any] = {}
         self._pipeline_lock = threading.Lock()
 
     async def load(self) -> None:
         logger.info("Translation models will be loaded lazily on first translation request")
-
-    def _warm_default_models(self) -> None:
-        logger.info("Warming translation model cache")
-        self._get_pipeline(self.default_model)
 
     async def translate_text(self, text: str, source_language: str, target_language: str) -> dict[str, str]:
         if not text.strip():
@@ -62,9 +58,9 @@ class TranslationService:
         if model_name == self.default_model:
             src = self._to_nllb_code(source_language)
             tgt = self._to_nllb_code(target_language)
-            output = translator(text, src_lang=src, tgt_lang=tgt, max_length=256)
+            output = translator(text, src_lang=src, tgt_lang=tgt, max_length=128)
         else:
-            output = translator(text, max_length=256)
+            output = translator(text, max_length=128)
 
         return output[0]["translation_text"].strip()
 

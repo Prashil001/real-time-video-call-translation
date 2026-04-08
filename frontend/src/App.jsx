@@ -79,7 +79,11 @@ export default function App() {
       sourceLanguage={activeProfile.sourceLanguage}
       targetLanguage={activeProfile.targetLanguage}
       connectionState={call.connectionState}
-      errorMessage={call.errorMessage}
+      errorMessage={call.errorMessage || subtitles.errorMessage}
+      isMicEnabled={call.isMicEnabled}
+      isCameraEnabled={call.isCameraEnabled}
+      onToggleMicrophone={call.toggleMicrophone}
+      onToggleCamera={call.toggleCamera}
       onLeave={() => {
         subtitles.disconnect();
         call.leaveRoom();

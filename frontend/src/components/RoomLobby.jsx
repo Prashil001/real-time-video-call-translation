@@ -11,7 +11,6 @@ const LANGUAGES = [
 const SOURCE_LANGUAGES = [
   { code: "hi", label: "Hindi" },
   { code: "mr", label: "Marathi" },
-  { code: "auto", label: "Auto detect" },
 ];
 
 export default function RoomLobby({

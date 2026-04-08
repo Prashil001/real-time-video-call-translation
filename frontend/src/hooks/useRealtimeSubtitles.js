@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from "react";
 
 import { createSubtitleSocket } from "../services/websocketService";
 
-const CHUNK_DURATION_MS = 700;
+const CHUNK_DURATION_MS = 800;
 const MIN_FLUSH_DURATION_MS = 180;
+const SPEECH_RMS_THRESHOLD = 0.012;
+const SPEECH_HANGOVER_MS = 320;
 
 function mergeSamples(buffers, targetLength) {
   const merged = new Float32Array(targetLength);
@@ -62,6 +64,17 @@ function writeAscii(view, offset, value) {
   }
 }
 
+function calculateRms(samples) {
+  let sum = 0;
+
+  for (let index = 0; index < samples.length; index += 1) {
+    const sample = samples[index];
+    sum += sample * sample;
+  }
+
+  return Math.sqrt(sum / samples.length);
+}
+
 export function useRealtimeSubtitles({
   roomId,
   user,
@@ -71,6 +84,7 @@ export function useRealtimeSubtitles({
   localAudioTrack,
 }) {
   const [subtitlesBySpeaker, setSubtitlesBySpeaker] = useState({});
+  const [errorMessage, setErrorMessage] = useState("");
   const socketRef = useRef(null);
   const audioPipelineRef = useRef(null);
 
@@ -89,16 +103,23 @@ export function useRealtimeSubtitles({
     socketRef.current = socket;
 
     socket.onSubtitle = (payload) => {
+      setErrorMessage("");
       setSubtitlesBySpeaker((previous) => ({
         ...previous,
         [payload.speakerId]: {
           translatedText: payload.translatedText,
           originalText: payload.originalText,
+          sourceLanguage: payload.sourceLanguage,
+          targetLanguage: payload.targetLanguage,
           emittedAtMs: payload.emittedAtMs || null,
           processingMs: payload.processingMs || null,
+          translationError: payload.translationError || "",
           updatedAt: Date.now(),
         },
       }));
+    };
+    socket.onError = (payload) => {
+      setErrorMessage(payload.message || "Subtitle connection failed");
     };
 
     socket.connect();
@@ -131,6 +152,7 @@ export function useRealtimeSubtitles({
 
     const sampleBuffer = [];
     let bufferedSampleCount = 0;
+    let activeSpeechUntilMs = 0;
 
     const sendBufferedAudio = (force = false) => {
       if (bufferedSampleCount < samplesPerChunk && (!force || bufferedSampleCount < minSamplesToFlush)) {
@@ -147,8 +169,20 @@ export function useRealtimeSubtitles({
       const input = event.inputBuffer.getChannelData(0);
       const chunk = new Float32Array(input.length);
       chunk.set(input);
-      sampleBuffer.push(chunk);
-      bufferedSampleCount += chunk.length;
+      const now = performance.now();
+      const rms = calculateRms(chunk);
+      const isSpeech = rms >= SPEECH_RMS_THRESHOLD;
+
+      if (isSpeech) {
+        activeSpeechUntilMs = now + SPEECH_HANGOVER_MS;
+      }
+
+      if (isSpeech || now <= activeSpeechUntilMs) {
+        sampleBuffer.push(chunk);
+        bufferedSampleCount += chunk.length;
+      } else if (bufferedSampleCount > 0) {
+        sendBufferedAudio(true);
+      }
 
       while (bufferedSampleCount >= samplesPerChunk) {
         sendBufferedAudio();
@@ -184,6 +218,7 @@ export function useRealtimeSubtitles({
 
   return {
     subtitlesBySpeaker,
+    errorMessage,
     disconnect: () => socketRef.current?.disconnect(),
   };
 }

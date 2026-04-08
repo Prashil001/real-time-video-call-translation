@@ -1,30 +1,40 @@
-2026-04-08T09:33:05Z INF Thank you for trying Cloudflare Tunnel. Doing so, without a Cloudflare account, is a quick way to experiment and try it out. However, be aware that these account-less Tunnels have no uptime guarantee, are subject to the Cloudflare Online Services Terms of Use (https://www.cloudflare.com/website-terms/), and Cloudflare reserves the right to investigate your use of Tunnels for violations of such terms. If you intend to use Tunnels in production you should use a pre-created named tunnel by following: https://developers.cloudflare.com/cloudflare-one/connections/connect-apps
-2026-04-08T09:33:05Z INF Requesting new quick Tunnel on trycloudflare.com...
-2026-04-08T09:33:13Z INF +--------------------------------------------------------------------------------------------+
-2026-04-08T09:33:13Z INF |  Your quick Tunnel has been created! Visit it at (it may take some time to be reachable):  |
-2026-04-08T09:33:13Z INF |  https://distributor-constraints-ipaq-undertake.trycloudflare.com                          |
-2026-04-08T09:33:13Z INF +--------------------------------------------------------------------------------------------+
-2026-04-08T09:33:13Z INF Cannot determine default configuration path. No file [config.yml config.yaml] in [~/.cloudflared ~/.cloudflare-warp ~/cloudflare-warp]
-2026-04-08T09:33:13Z INF Version 2026.3.0 (Checksum 59b12880b24af581cf5b1013db601c7d843b9b097e9c78aa5957c7f39f741885)
-2026-04-08T09:33:13Z INF GOOS: windows, GOVersion: go1.24.13, GoArch: amd64
-2026-04-08T09:33:13Z INF Settings: map[ha-connections:1 protocol:quic url:http://127.0.0.1:8000]
-2026-04-08T09:33:13Z INF cloudflared will not automatically update on Windows systems.
-2026-04-08T09:33:13Z INF Generated Connector ID: 46de4f7a-48a8-49a2-8566-586384ef35b1
-2026-04-08T09:33:13Z INF Initial protocol quic
-2026-04-08T09:33:13Z INF ICMP proxy will use 10.40.11.190 as source for IPv4
-2026-04-08T09:33:13Z INF ICMP proxy will use fe80::3abf:3e41:87b1:a25 in zone Wi-Fi as source for IPv6
-2026-04-08T09:33:13Z INF cloudflared does not support loading the system root certificate pool on Windows. Please use --origin-ca-pool <PATH> to specify the path to the certificate pool
-2026-04-08T09:33:13Z INF ICMP proxy will use 10.40.11.190 as source for IPv4
-2026-04-08T09:33:13Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveP256] connIndex=0 event=0 ip=198.41.200.13
-2026-04-08T09:33:13Z INF ICMP proxy will use fe80::3abf:3e41:87b1:a25 in zone Wi-Fi as source for IPv6
-2026-04-08T09:33:13Z INF Starting metrics server on 127.0.0.1:20241/metrics
-2026-04-08T09:33:14Z INF Registered tunnel connection connIndex=0 connection=1f8d3f4e-c582-4d3b-aa28-056899fc39be event=0 ip=198.41.200.13 location=bom10 protocol=quic
-2026-04-08T09:42:43Z INF Initiating graceful shutdown due to signal terminated ...
-2026-04-08T09:42:43Z ERR failed to run the datagram handler error="context canceled" connIndex=0 event=0 ip=198.41.200.13
-2026-04-08T09:42:43Z ERR failed to serve tunnel connection error="accept stream listener encountered a failure while serving" connIndex=0 event=0 ip=198.41.200.13
-2026-04-08T09:42:43Z ERR Serve tunnel error error="accept stream listener encountered a failure while serving" connIndex=0 event=0 ip=198.41.200.13
-2026-04-08T09:42:43Z INF Retrying connection in up to 1s connIndex=0 event=0 ip=198.41.200.13
-2026-04-08T09:42:43Z ERR Connection terminated connIndex=0
-2026-04-08T09:42:43Z ERR no more connections active and exiting
-2026-04-08T09:42:43Z INF Tunnel server stopped
-2026-04-08T09:42:43Z INF Metrics server stopped
+2026-04-08T18:44:35Z INF Thank you for trying Cloudflare Tunnel. Doing so, without a Cloudflare account, is a quick way to experiment and try it out. However, be aware that these account-less Tunnels have no uptime guarantee, are subject to the Cloudflare Online Services Terms of Use (https://www.cloudflare.com/website-terms/), and Cloudflare reserves the right to investigate your use of Tunnels for violations of such terms. If you intend to use Tunnels in production you should use a pre-created named tunnel by following: https://developers.cloudflare.com/cloudflare-one/connections/connect-apps
+2026-04-08T18:44:35Z INF Requesting new quick Tunnel on trycloudflare.com...
+2026-04-08T18:44:40Z INF +--------------------------------------------------------------------------------------------+
+2026-04-08T18:44:40Z INF |  Your quick Tunnel has been created! Visit it at (it may take some time to be reachable):  |
+2026-04-08T18:44:40Z INF |  https://monroe-monday-profession-pathology.trycloudflare.com                              |
+2026-04-08T18:44:40Z INF +--------------------------------------------------------------------------------------------+
+2026-04-08T18:44:40Z INF Cannot determine default configuration path. No file [config.yml config.yaml] in [~/.cloudflared ~/.cloudflare-warp ~/cloudflare-warp]
+2026-04-08T18:44:40Z INF Version 2026.3.0 (Checksum 59b12880b24af581cf5b1013db601c7d843b9b097e9c78aa5957c7f39f741885)
+2026-04-08T18:44:40Z INF GOOS: windows, GOVersion: go1.24.13, GoArch: amd64
+2026-04-08T18:44:40Z INF Settings: map[ha-connections:1 protocol:quic url:http://127.0.0.1:8000]
+2026-04-08T18:44:40Z INF cloudflared will not automatically update on Windows systems.
+2026-04-08T18:44:40Z INF Generated Connector ID: bfd1e731-6c26-496c-a5ce-5a2aee2a0e24
+2026-04-08T18:44:40Z INF Initial protocol quic
+2026-04-08T18:44:40Z INF ICMP proxy will use 10.40.11.190 as source for IPv4
+2026-04-08T18:44:40Z INF ICMP proxy will use fe80::3abf:3e41:87b1:a25 in zone Wi-Fi as source for IPv6
+2026-04-08T18:44:40Z INF cloudflared does not support loading the system root certificate pool on Windows. Please use --origin-ca-pool <PATH> to specify the path to the certificate pool
+2026-04-08T18:44:40Z INF ICMP proxy will use 10.40.11.190 as source for IPv4
+2026-04-08T18:44:40Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveP256] connIndex=0 event=0 ip=198.41.200.33
+2026-04-08T18:44:40Z INF ICMP proxy will use fe80::3abf:3e41:87b1:a25 in zone Wi-Fi as source for IPv6
+2026-04-08T18:44:40Z INF Starting metrics server on 127.0.0.1:20241/metrics
+2026-04-08T18:44:41Z INF Registered tunnel connection connIndex=0 connection=22fc9824-1b42-4a59-824a-bcf90c3722bf event=0 ip=198.41.200.33 location=bom09 protocol=quic
+2026-04-08T18:56:58Z ERR failed to accept incoming stream requests error="failed to accept QUIC stream: timeout: no recent network activity" connIndex=0 event=0 ip=198.41.200.33
+2026-04-08T18:56:58Z ERR failed to run the datagram handler error="timeout: no recent network activity" connIndex=0 event=0 ip=198.41.200.33
+2026-04-08T18:56:58Z ERR failed to serve tunnel connection error="accept stream listener encountered a failure while serving" connIndex=0 event=0 ip=198.41.200.33
+2026-04-08T18:56:58Z ERR Serve tunnel error error="accept stream listener encountered a failure while serving" connIndex=0 event=0 ip=198.41.200.33
+2026-04-08T18:56:58Z INF Retrying connection in up to 1s connIndex=0 event=0 ip=198.41.200.33
+2026-04-08T18:56:58Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveP256] connIndex=0 event=0 ip=198.41.200.33
+2026-04-08T18:57:03Z ERR Failed to dial a quic connection error="failed to dial to edge with quic: timeout: no recent network activity" connIndex=0 event=0 ip=198.41.200.33
+2026-04-08T18:57:03Z INF Retrying connection in up to 4s connIndex=0 event=0 ip=198.41.200.33
+2026-04-08T18:57:05Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveP256] connIndex=0 event=0 ip=198.41.200.53
+2026-04-08T18:57:10Z ERR Failed to dial a quic connection error="failed to dial to edge with quic: timeout: no recent network activity" connIndex=0 event=0 ip=198.41.200.53
+2026-04-08T18:57:10Z INF Retrying connection in up to 8s connIndex=0 event=0 ip=198.41.200.53
+2026-04-08T18:57:13Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveP256] connIndex=0 event=0 ip=198.41.192.7
+2026-04-08T18:57:18Z ERR Failed to dial a quic connection error="failed to dial to edge with quic: timeout: no recent network activity" connIndex=0 event=0 ip=198.41.192.7
+2026-04-08T18:57:18Z INF Retrying connection in up to 16s connIndex=0 event=0 ip=198.41.192.7
+2026-04-08T18:57:21Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveP256] connIndex=0 event=0 ip=198.41.200.73
+2026-04-08T18:57:26Z ERR Failed to dial a quic connection error="failed to dial to edge with quic: timeout: no recent network activity" connIndex=0 event=0 ip=198.41.200.73
+2026-04-08T18:57:26Z INF Retrying connection in up to 32s connIndex=0 event=0 ip=198.41.200.73
+2026-04-08T18:57:46Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveP256] connIndex=0 event=0 ip=198.41.200.193
+2026-04-08T18:57:47Z INF Registered tunnel connection connIndex=0 connection=13b9722c-a750-40ba-a79a-3d5937953986 event=0 ip=198.41.200.193 location=bom12 protocol=quic

@@ -12,6 +12,10 @@ export default function CallLayout({
   targetLanguage,
   connectionState,
   errorMessage,
+  isMicEnabled,
+  isCameraEnabled,
+  onToggleMicrophone,
+  onToggleCamera,
   onLeave,
 }) {
   return (
@@ -27,6 +31,12 @@ export default function CallLayout({
           <span>Speech: {sourceLanguage.toUpperCase()}</span>
           <span>Subtitles: {targetLanguage.toUpperCase()}</span>
           <span>Status: {connectionState}</span>
+          <button type="button" className="secondary-button" onClick={onToggleMicrophone}>
+            {isMicEnabled ? "Mic On" : "Mic Off"}
+          </button>
+          <button type="button" className="secondary-button" onClick={onToggleCamera}>
+            {isCameraEnabled ? "Camera On" : "Camera Off"}
+          </button>
           <button type="button" className="secondary-button" onClick={onLeave}>
             Leave
           </button>

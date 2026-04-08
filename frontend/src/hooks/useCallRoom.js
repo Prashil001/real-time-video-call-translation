@@ -20,6 +20,8 @@ export function useCallRoom({ roomId, user, displayName }) {
   const [localStream, setLocalStream] = useState(null);
   const [connectionState, setConnectionState] = useState("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [isMicEnabled, setIsMicEnabled] = useState(true);
+  const [isCameraEnabled, setIsCameraEnabled] = useState(true);
   const peerConnectionsRef = useRef(new Map());
   const remoteStreamsRef = useRef(new Map());
   const subscriptionsRef = useRef([]);
@@ -49,6 +51,7 @@ export function useCallRoom({ roomId, user, displayName }) {
         video: true,
         audio: {
           channelCount: 1,
+          autoGainControl: true,
           echoCancellation: true,
           noiseSuppression: true,
         },
@@ -60,6 +63,8 @@ export function useCallRoom({ roomId, user, displayName }) {
       }
 
       setLocalStream(stream);
+      setIsMicEnabled(stream.getAudioTracks().every((track) => track.enabled));
+      setIsCameraEnabled(stream.getVideoTracks().every((track) => track.enabled));
       await createOrJoinRoom({ roomId, userId: user.uid, displayName });
 
       const unsubscribeParticipants = listenForParticipants(roomId, user.uid, async (remoteUser) => {
@@ -216,8 +221,40 @@ export function useCallRoom({ roomId, user, displayName }) {
       previous?.getTracks().forEach((track) => track.stop());
       return null;
     });
+    setIsMicEnabled(true);
+    setIsCameraEnabled(true);
     setConnectionState("idle");
     setErrorMessage("");
+  }
+
+  function toggleMicrophone() {
+    setLocalStream((previous) => {
+      if (!previous) {
+        return previous;
+      }
+
+      const nextEnabled = !previous.getAudioTracks().every((track) => track.enabled);
+      previous.getAudioTracks().forEach((track) => {
+        track.enabled = nextEnabled;
+      });
+      setIsMicEnabled(nextEnabled);
+      return previous;
+    });
+  }
+
+  function toggleCamera() {
+    setLocalStream((previous) => {
+      if (!previous) {
+        return previous;
+      }
+
+      const nextEnabled = !previous.getVideoTracks().every((track) => track.enabled);
+      previous.getVideoTracks().forEach((track) => {
+        track.enabled = nextEnabled;
+      });
+      setIsCameraEnabled(nextEnabled);
+      return previous;
+    });
   }
 
   return {
@@ -226,6 +263,10 @@ export function useCallRoom({ roomId, user, displayName }) {
     localAudioTrack: localStream?.getAudioTracks()?.[0] || null,
     connectionState,
     errorMessage,
+    isMicEnabled,
+    isCameraEnabled,
+    toggleMicrophone,
+    toggleCamera,
     leaveRoom: teardownConnections,
   };
 }
