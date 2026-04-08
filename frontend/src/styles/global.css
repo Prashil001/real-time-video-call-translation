@@ -1,0 +1,245 @@
+:root {
+  color-scheme: light;
+  --bg: #07151f;
+  --panel: rgba(8, 28, 39, 0.78);
+  --panel-strong: rgba(11, 36, 48, 0.94);
+  --text: #ebf6f8;
+  --muted: #a8c3ca;
+  --line: rgba(165, 211, 221, 0.16);
+  --accent: #7ef0c9;
+  --accent-strong: #4fd3ba;
+  --danger: #ff857f;
+  --shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+  font-family: "Source Sans 3", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background:
+    radial-gradient(circle at top left, rgba(84, 195, 187, 0.18), transparent 28%),
+    radial-gradient(circle at top right, rgba(126, 240, 201, 0.16), transparent 25%),
+    linear-gradient(160deg, #031018 0%, #0b2531 100%);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+input,
+select {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
+  margin-top: 0.45rem;
+}
+
+label {
+  color: var(--muted);
+  display: grid;
+  gap: 0.25rem;
+}
+
+.screen-center {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+
+.auth-card,
+.form-panel,
+.hero-panel,
+.video-tile,
+.call-header {
+  backdrop-filter: blur(16px);
+  box-shadow: var(--shadow);
+}
+
+.lobby-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 2rem;
+  padding: 3rem;
+}
+
+.hero-panel,
+.form-panel {
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  padding: 2rem;
+  background: var(--panel);
+}
+
+.hero-panel {
+  display: grid;
+  align-content: center;
+}
+
+.hero-panel h1,
+.call-header h1 {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(2.5rem, 5vw, 4.8rem);
+  line-height: 0.95;
+  margin: 0;
+}
+
+.hero-copy,
+.panel-header p,
+.auth-card p {
+  color: var(--muted);
+  font-size: 1.05rem;
+  max-width: 42rem;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 0.72rem;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+
+.form-panel {
+  display: grid;
+  gap: 1rem;
+  align-content: center;
+}
+
+.primary-button,
+.secondary-button {
+  border: none;
+  border-radius: 999px;
+  padding: 0.95rem 1.25rem;
+  cursor: pointer;
+}
+
+.primary-button {
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: #062028;
+  font-weight: 700;
+}
+
+.secondary-button {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+
+.primary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.call-shell {
+  min-height: 100vh;
+  padding: 1.5rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.call-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: var(--panel-strong);
+}
+
+.call-meta {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--muted);
+}
+
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+}
+
+.error-banner {
+  border: 1px solid rgba(255, 133, 127, 0.3);
+  background: rgba(120, 20, 20, 0.3);
+  color: #ffd3cf;
+  padding: 0.95rem 1rem;
+  border-radius: 16px;
+}
+
+.video-tile {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  min-height: 320px;
+  background: #04131b;
+  border: 1px solid var(--line);
+}
+
+.video-tile video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tile-footer {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+}
+
+.participant-badge {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 0.45rem 0.85rem;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+}
+
+.subtitle-overlay {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.85rem 1rem;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 18px;
+}
+
+.subtitle-overlay p {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.subtitle-overlay span {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 920px) {
+  .lobby-shell {
+    grid-template-columns: 1fr;
+    padding: 1.25rem;
+  }
+
+  .call-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
