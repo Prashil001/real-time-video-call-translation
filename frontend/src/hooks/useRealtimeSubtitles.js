@@ -2,16 +2,77 @@ import { useEffect, useRef, useState } from "react";
 
 import { createSubtitleSocket } from "../services/websocketService";
 
+const CHUNK_DURATION_MS = 700;
+const MIN_FLUSH_DURATION_MS = 180;
+
+function mergeSamples(buffers, targetLength) {
+  const merged = new Float32Array(targetLength);
+  let offset = 0;
+
+  while (offset < targetLength && buffers.length > 0) {
+    const current = buffers[0];
+    const remaining = targetLength - offset;
+
+    if (current.length <= remaining) {
+      merged.set(current, offset);
+      offset += current.length;
+      buffers.shift();
+      continue;
+    }
+
+    merged.set(current.subarray(0, remaining), offset);
+    buffers[0] = current.subarray(remaining);
+    offset += remaining;
+  }
+
+  return merged;
+}
+
+function encodeWav(samples, sampleRate) {
+  const bytesPerSample = 2;
+  const dataSize = samples.length * bytesPerSample;
+  const buffer = new ArrayBuffer(44 + dataSize);
+  const view = new DataView(buffer);
+
+  writeAscii(view, 0, "RIFF");
+  view.setUint32(4, 36 + dataSize, true);
+  writeAscii(view, 8, "WAVE");
+  writeAscii(view, 12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * bytesPerSample, true);
+  view.setUint16(32, bytesPerSample, true);
+  view.setUint16(34, 16, true);
+  writeAscii(view, 36, "data");
+  view.setUint32(40, dataSize, true);
+
+  for (let index = 0; index < samples.length; index += 1) {
+    const sample = Math.max(-1, Math.min(1, samples[index]));
+    view.setInt16(44 + index * bytesPerSample, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+  }
+
+  return buffer;
+}
+
+function writeAscii(view, offset, value) {
+  for (let index = 0; index < value.length; index += 1) {
+    view.setUint8(offset + index, value.charCodeAt(index));
+  }
+}
+
 export function useRealtimeSubtitles({
   roomId,
   user,
   displayName,
+  sourceLanguage,
   targetLanguage,
   localAudioTrack,
 }) {
   const [subtitlesBySpeaker, setSubtitlesBySpeaker] = useState({});
   const socketRef = useRef(null);
-  const mediaRecorderRef = useRef(null);
+  const audioPipelineRef = useRef(null);
 
   useEffect(() => {
     if (!roomId || !user || !localAudioTrack) {
@@ -22,6 +83,7 @@ export function useRealtimeSubtitles({
       roomId,
       userId: user.uid,
       displayName,
+      sourceLanguage,
       targetLanguage,
     });
     socketRef.current = socket;
@@ -32,6 +94,8 @@ export function useRealtimeSubtitles({
         [payload.speakerId]: {
           translatedText: payload.translatedText,
           originalText: payload.originalText,
+          emittedAtMs: payload.emittedAtMs || null,
+          processingMs: payload.processingMs || null,
           updatedAt: Date.now(),
         },
       }));
@@ -39,35 +103,84 @@ export function useRealtimeSubtitles({
 
     socket.connect();
 
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) {
+      console.error("This browser does not support Web Audio capture for subtitles.");
+      return () => {
+        socket.disconnect();
+        socketRef.current = null;
+      };
+    }
+
     const mediaStream = new MediaStream([localAudioTrack]);
-    const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-      ? "audio/webm;codecs=opus"
-      : "audio/webm";
+    const audioContext = new AudioContextClass();
+    const sourceNode = audioContext.createMediaStreamSource(mediaStream);
+    const processorNode = audioContext.createScriptProcessor(4096, 1, 1);
+    const muteNode = audioContext.createGain();
 
-    const recorder = new MediaRecorder(mediaStream, {
-      mimeType,
-      audioBitsPerSecond: 48_000,
-    });
-    mediaRecorderRef.current = recorder;
+    muteNode.gain.value = 0;
 
-    recorder.ondataavailable = async (event) => {
-      if (event.data.size === 0) {
+    const samplesPerChunk = Math.max(
+      1,
+      Math.floor((audioContext.sampleRate * CHUNK_DURATION_MS) / 1000),
+    );
+    const minSamplesToFlush = Math.max(
+      1,
+      Math.floor((audioContext.sampleRate * MIN_FLUSH_DURATION_MS) / 1000),
+    );
+
+    const sampleBuffer = [];
+    let bufferedSampleCount = 0;
+
+    const sendBufferedAudio = (force = false) => {
+      if (bufferedSampleCount < samplesPerChunk && (!force || bufferedSampleCount < minSamplesToFlush)) {
         return;
       }
 
-      const buffer = await event.data.arrayBuffer();
-      socket.sendChunk(buffer, mimeType);
+      const targetLength = force ? bufferedSampleCount : samplesPerChunk;
+      const pcmSamples = mergeSamples(sampleBuffer, targetLength);
+      bufferedSampleCount -= targetLength;
+      socket.sendChunk(encodeWav(pcmSamples, audioContext.sampleRate), "audio/wav");
     };
 
-    recorder.start(1200);
+    processorNode.onaudioprocess = (event) => {
+      const input = event.inputBuffer.getChannelData(0);
+      const chunk = new Float32Array(input.length);
+      chunk.set(input);
+      sampleBuffer.push(chunk);
+      bufferedSampleCount += chunk.length;
+
+      while (bufferedSampleCount >= samplesPerChunk) {
+        sendBufferedAudio();
+      }
+    };
+
+    sourceNode.connect(processorNode);
+    processorNode.connect(muteNode);
+    muteNode.connect(audioContext.destination);
+    void audioContext.resume().catch((error) => {
+      console.error("Failed to start subtitle audio context", error);
+    });
+
+    audioPipelineRef.current = {
+      audioContext,
+      sourceNode,
+      processorNode,
+      muteNode,
+      sendBufferedAudio,
+    };
 
     return () => {
-      recorder.stop();
+      audioPipelineRef.current?.sendBufferedAudio(true);
+      audioPipelineRef.current?.processorNode.disconnect();
+      audioPipelineRef.current?.sourceNode.disconnect();
+      audioPipelineRef.current?.muteNode.disconnect();
+      void audioPipelineRef.current?.audioContext.close();
       socket.disconnect();
       socketRef.current = null;
-      mediaRecorderRef.current = null;
+      audioPipelineRef.current = null;
     };
-  }, [displayName, localAudioTrack, roomId, targetLanguage, user]);
+  }, [displayName, localAudioTrack, roomId, sourceLanguage, targetLanguage, user]);
 
   return {
     subtitlesBySpeaker,

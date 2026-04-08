@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import os
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 import torch
@@ -28,10 +29,10 @@ class TranslationService:
         self.executor = ThreadPoolExecutor(max_workers=int(os.getenv("TRANSLATION_WORKERS", "2")))
         self.device = 0 if torch.cuda.is_available() and os.getenv("TRANSLATION_DEVICE", "auto") != "cpu" else -1
         self._pipelines: dict[str, any] = {}
+        self._pipeline_lock = threading.Lock()
 
     async def load(self) -> None:
-        loop = asyncio.get_running_loop()
-        await loop.run_in_executor(self.executor, self._warm_default_models)
+        logger.info("Translation models will be loaded lazily on first translation request")
 
     def _warm_default_models(self) -> None:
         logger.info("Warming translation model cache")
@@ -69,13 +70,15 @@ class TranslationService:
 
     def _get_pipeline(self, model_name: str):
         if model_name not in self._pipelines:
-            logger.info("Loading translation pipeline: %s", model_name)
-            self._pipelines[model_name] = pipeline(
-                task="translation",
-                model=model_name,
-                tokenizer=model_name,
-                device=self.device,
-            )
+            with self._pipeline_lock:
+                if model_name not in self._pipelines:
+                    logger.info("Loading translation pipeline: %s", model_name)
+                    self._pipelines[model_name] = pipeline(
+                        task="translation",
+                        model=model_name,
+                        tokenizer=model_name,
+                        device=self.device,
+                    )
         return self._pipelines[model_name]
 
     @staticmethod
@@ -86,6 +89,7 @@ class TranslationService:
             "de": "deu_Latn",
             "es": "spa_Latn",
             "hi": "hin_Deva",
+            "mr": "mar_Deva",
             "ta": "tam_Taml",
             "te": "tel_Telu",
             "ml": "mal_Mlym",

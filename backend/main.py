@@ -2,6 +2,7 @@ import asyncio
 import base64
 import json
 import logging
+import time
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -71,6 +72,7 @@ async def stream_audio(websocket: WebSocket):
     speech_chunks: list[tuple[bytes, str]] = []
     chunk_lock = asyncio.Lock()
     processing_lock = asyncio.Lock()
+    flush_task: asyncio.Task | None = None
 
     async def flush_buffer(force: bool = False) -> None:
         nonlocal speech_chunks
@@ -91,20 +93,28 @@ async def stream_audio(websocket: WebSocket):
                 speech_chunks = []
 
             try:
+                started_at = time.perf_counter()
+                stt_task = "translate" if stream_context["target_language"] == "en" else "transcribe"
                 transcript = await speech_service.transcribe_chunks(
                     chunks=chunks_to_process,
                     source_language=stream_context["source_language"],
+                    task=stt_task,
                 )
 
                 if not transcript["text"].strip():
                     return
 
-                translated = await translation_service.translate_text(
-                    text=transcript["text"],
-                    source_language=transcript["detected_language"],
-                    target_language=stream_context["target_language"],
-                )
+                if stt_task == "translate":
+                    translated_text = transcript["text"]
+                else:
+                    translated = await translation_service.translate_text(
+                        text=transcript["text"],
+                        source_language=transcript["detected_language"],
+                        target_language=stream_context["target_language"],
+                    )
+                    translated_text = translated["translated_text"]
 
+                processing_ms = int((time.perf_counter() - started_at) * 1000)
                 payload = {
                     "event": "subtitle",
                     "roomId": stream_context["room_id"],
@@ -113,10 +123,19 @@ async def stream_audio(websocket: WebSocket):
                     "sourceLanguage": transcript["detected_language"],
                     "targetLanguage": stream_context["target_language"],
                     "originalText": transcript["text"],
-                    "translatedText": translated["translated_text"],
+                    "translatedText": translated_text,
                     "confidence": transcript["confidence"],
+                    "emittedAtMs": int(time.time() * 1000),
+                    "processingMs": processing_ms,
                 }
                 await connection_manager.broadcast_to_room(stream_context["room_id"], payload)
+                logger.info(
+                    "Subtitle emitted room=%s speaker=%s chars=%s processing_ms=%s",
+                    stream_context["room_id"],
+                    stream_context["user_id"],
+                    len(translated_text),
+                    processing_ms,
+                )
             except Exception as exc:  # noqa: BLE001
                 logger.exception("Failed to process audio chunk: %s", exc)
                 if websocket.client_state.name == "CONNECTED":
@@ -174,9 +193,15 @@ async def stream_audio(websocket: WebSocket):
                     )
                     async with chunk_lock:
                         speech_chunks.append((base64.b64decode(encoded), mime_type))
+                        if len(speech_chunks) > 12:
+                            # Keep latency bounded under heavy load.
+                            speech_chunks = speech_chunks[-12:]
 
-                    if len(speech_chunks) >= stream_context["audio_config"]["min_chunks"]:
-                        await flush_buffer()
+                    if (
+                        len(speech_chunks) >= stream_context["audio_config"]["min_chunks"]
+                        and (flush_task is None or flush_task.done())
+                    ):
+                        flush_task = asyncio.create_task(flush_buffer())
 
                 elif event == "flush":
                     await flush_buffer(force=True)
@@ -190,12 +215,22 @@ async def stream_audio(websocket: WebSocket):
 
                 async with chunk_lock:
                     speech_chunks.append((message["bytes"], stream_context["audio_config"]["mime_type"]))
+                    if len(speech_chunks) > 12:
+                        speech_chunks = speech_chunks[-12:]
 
-                if len(speech_chunks) >= stream_context["audio_config"]["min_chunks"]:
-                    await flush_buffer()
+                if (
+                    len(speech_chunks) >= stream_context["audio_config"]["min_chunks"]
+                    and (flush_task is None or flush_task.done())
+                ):
+                    flush_task = asyncio.create_task(flush_buffer())
 
     except WebSocketDisconnect:
         logger.info("WebSocket disconnected")
+    except RuntimeError as exc:
+        if 'disconnect message has been received' in str(exc):
+            logger.info("WebSocket disconnected")
+        else:
+            logger.exception("WebSocket stream crashed: %s", exc)
     except Exception as exc:  # noqa: BLE001
         logger.exception("WebSocket stream crashed: %s", exc)
         try:
@@ -203,6 +238,11 @@ async def stream_audio(websocket: WebSocket):
         except Exception:  # noqa: BLE001
             pass
     finally:
+        if flush_task is not None:
+            try:
+                await flush_task
+            except Exception:  # noqa: BLE001
+                pass
         if stream_context is not None:
             await flush_buffer(force=True)
             await connection_manager.disconnect(stream_context["room_id"], stream_context["user_id"])

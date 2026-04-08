@@ -8,21 +8,24 @@ import { useCallRoom } from "./hooks/useCallRoom";
 import { useRealtimeSubtitles } from "./hooks/useRealtimeSubtitles";
 
 const DEFAULT_LANGUAGE = "en";
+const DEFAULT_SOURCE_LANGUAGE = "hi";
 
 export default function App() {
   const { user, loading } = useAuth();
   const [roomId, setRoomId] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [targetLanguage, setTargetLanguage] = useState(DEFAULT_LANGUAGE);
+  const [sourceLanguage, setSourceLanguage] = useState(DEFAULT_SOURCE_LANGUAGE);
   const [joinedRoomId, setJoinedRoomId] = useState("");
 
   const activeProfile = useMemo(
     () => ({
       roomId: joinedRoomId,
       displayName: displayName || user?.displayName || "Guest",
+      sourceLanguage,
       targetLanguage,
     }),
-    [displayName, joinedRoomId, targetLanguage, user?.displayName],
+    [displayName, joinedRoomId, sourceLanguage, targetLanguage, user?.displayName],
   );
 
   const call = useCallRoom({
@@ -35,6 +38,7 @@ export default function App() {
     roomId: activeProfile.roomId,
     user,
     displayName: activeProfile.displayName,
+    sourceLanguage: activeProfile.sourceLanguage,
     targetLanguage: activeProfile.targetLanguage,
     localAudioTrack: call.localAudioTrack,
   });
@@ -56,7 +60,9 @@ export default function App() {
         onDisplayNameChange={setDisplayName}
         targetLanguage={targetLanguage}
         onTargetLanguageChange={setTargetLanguage}
-        onJoin={() => setJoinedRoomId(roomId.trim())}
+        sourceLanguage={sourceLanguage}
+        onSourceLanguageChange={setSourceLanguage}
+        onJoin={() => setJoinedRoomId(roomId.trim().toLowerCase())}
       />
     );
   }
@@ -70,6 +76,7 @@ export default function App() {
       subtitleMap={subtitles.subtitlesBySpeaker}
       roomId={joinedRoomId}
       displayName={activeProfile.displayName}
+      sourceLanguage={activeProfile.sourceLanguage}
       targetLanguage={activeProfile.targetLanguage}
       connectionState={call.connectionState}
       errorMessage={call.errorMessage}

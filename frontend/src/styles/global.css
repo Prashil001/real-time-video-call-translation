@@ -232,6 +232,12 @@ label {
   font-size: 0.88rem;
 }
 
+.subtitle-overlay small {
+  color: #b5e8d8;
+  font-size: 0.8rem;
+  letter-spacing: 0.01em;
+}
+
 @media (max-width: 920px) {
   .lobby-shell {
     grid-template-columns: 1fr;

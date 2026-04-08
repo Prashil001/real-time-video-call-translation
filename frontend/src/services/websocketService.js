@@ -11,7 +11,13 @@ function toBase64(arrayBuffer) {
   return btoa(binary);
 }
 
-export function createSubtitleSocket({ roomId, userId, displayName, targetLanguage }) {
+export function createSubtitleSocket({
+  roomId,
+  userId,
+  displayName,
+  sourceLanguage,
+  targetLanguage,
+}) {
   const wsUrl = import.meta.env.VITE_BACKEND_WS_URL;
   const socket = new WebSocket(wsUrl);
 
@@ -26,9 +32,9 @@ export function createSubtitleSocket({ roomId, userId, displayName, targetLangua
             userId,
             displayName,
             targetLanguage,
-            sourceLanguage: "auto",
-            mimeType: "audio/webm;codecs=opus",
-            minChunks: 2,
+            sourceLanguage: sourceLanguage || "auto",
+            mimeType: "audio/wav",
+            minChunks: 1,
           }),
         );
       };

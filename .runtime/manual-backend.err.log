@@ -1,0 +1,6 @@
+INFO:     Started server process [14828]
+INFO:     Waiting for application startup.
+2026-04-08 14:25:03,499 | INFO | realtime-translator | Loading ML services...
+2026-04-08 14:25:03,501 | INFO | speech-service | Initializing Whisper model=small device=cpu compute_type=int8
+2026-04-08 14:25:03,502 | INFO | translation-service | Warming translation model cache
+2026-04-08 14:25:03,502 | INFO | translation-service | Loading translation pipeline: facebook/nllb-200-distilled-600M

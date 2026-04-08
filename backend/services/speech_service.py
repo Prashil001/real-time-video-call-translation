@@ -2,6 +2,7 @@ import asyncio
 import io
 import logging
 import os
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
@@ -15,15 +16,15 @@ logger = logging.getLogger("speech-service")
 
 class SpeechService:
     def __init__(self) -> None:
-        self.model_name = os.getenv("WHISPER_MODEL", "small")
+        self.model_name = os.getenv("WHISPER_MODEL", "tiny")
         self.device = os.getenv("WHISPER_DEVICE", "cpu")
         self.compute_type = os.getenv("WHISPER_COMPUTE_TYPE", "int8")
         self.executor = ThreadPoolExecutor(max_workers=int(os.getenv("WHISPER_WORKERS", "2")))
         self.model: WhisperModel | None = None
+        self._model_lock = threading.Lock()
 
     async def load(self) -> None:
-        loop = asyncio.get_running_loop()
-        self.model = await loop.run_in_executor(self.executor, self._load_model)
+        logger.info("Speech model will be loaded lazily on first transcription request")
 
     def _load_model(self) -> WhisperModel:
         logger.info(
@@ -39,67 +40,60 @@ class SpeechService:
         audio_bytes: bytes,
         mime_type: str,
         source_language: str,
+        task: str = "transcribe",
     ) -> dict[str, Any]:
-        if self.model is None:
-            raise RuntimeError("Speech model is not ready")
-
         loop = asyncio.get_running_loop()
+        await loop.run_in_executor(self.executor, self._ensure_model_loaded)
         return await loop.run_in_executor(
             self.executor,
             self._transcribe_sync,
             audio_bytes,
             mime_type,
             source_language,
+            task,
         )
 
     async def transcribe_chunks(
         self,
         chunks: list[tuple[bytes, str]],
         source_language: str,
+        task: str = "transcribe",
     ) -> dict[str, Any]:
-        if self.model is None:
-            raise RuntimeError("Speech model is not ready")
-
         loop = asyncio.get_running_loop()
+        await loop.run_in_executor(self.executor, self._ensure_model_loaded)
         return await loop.run_in_executor(
             self.executor,
             self._transcribe_many_sync,
             chunks,
             source_language,
+            task,
         )
+
+    def _ensure_model_loaded(self) -> None:
+        if self.model is not None:
+            return
+        with self._model_lock:
+            if self.model is None:
+                self.model = self._load_model()
 
     def _transcribe_sync(
         self,
         audio_bytes: bytes,
         mime_type: str,
         source_language: str,
+        task: str,
     ) -> dict[str, Any]:
         waveform = self._decode_audio(audio_bytes, mime_type)
         if waveform.size == 0:
             return {"text": "", "detected_language": source_language, "confidence": 0.0}
 
-        segments, info = self.model.transcribe(
-            waveform,
-            beam_size=1,
-            best_of=1,
-            vad_filter=True,
-            condition_on_previous_text=False,
-            multilingual=True,
-            language=None if source_language == "auto" else source_language,
-        )
-        text = " ".join(segment.text.strip() for segment in segments).strip()
-        probability = getattr(info, "language_probability", 0.0)
-
-        return {
-            "text": text,
-            "detected_language": getattr(info, "language", source_language),
-            "confidence": round(float(probability), 3),
-        }
+        return self._run_transcription(waveform, source_language, task)
 
     def _transcribe_many_sync(
         self,
         chunks: list[tuple[bytes, str]],
         source_language: str,
+        task: str,
     ) -> dict[str, Any]:
         waveforms: list[np.ndarray] = []
 
@@ -112,17 +106,18 @@ class SpeechService:
             return {"text": "", "detected_language": source_language, "confidence": 0.0}
 
         merged = np.concatenate(waveforms)
-        return self._run_transcription(merged, source_language)
+        return self._run_transcription(merged, source_language, task)
 
-    def _run_transcription(self, waveform: np.ndarray, source_language: str) -> dict[str, Any]:
+    def _run_transcription(self, waveform: np.ndarray, source_language: str, task: str) -> dict[str, Any]:
         if waveform.size == 0:
             return {"text": "", "detected_language": source_language, "confidence": 0.0}
 
         segments, info = self.model.transcribe(
             waveform,
+            task=task,
             beam_size=1,
             best_of=1,
-            vad_filter=True,
+            vad_filter=False,
             condition_on_previous_text=False,
             multilingual=True,
             language=None if source_language == "auto" else source_language,

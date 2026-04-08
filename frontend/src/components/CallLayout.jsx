@@ -8,6 +8,7 @@ export default function CallLayout({
   subtitleMap,
   roomId,
   displayName,
+  sourceLanguage,
   targetLanguage,
   connectionState,
   errorMessage,
@@ -23,6 +24,7 @@ export default function CallLayout({
 
         <div className="call-meta">
           <span>{displayName}</span>
+          <span>Speech: {sourceLanguage.toUpperCase()}</span>
           <span>Subtitles: {targetLanguage.toUpperCase()}</span>
           <span>Status: {connectionState}</span>
           <button type="button" className="secondary-button" onClick={onLeave}>

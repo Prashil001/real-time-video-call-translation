@@ -4,7 +4,14 @@ const LANGUAGES = [
   { code: "de", label: "German" },
   { code: "es", label: "Spanish" },
   { code: "hi", label: "Hindi" },
+  { code: "mr", label: "Marathi" },
   { code: "ta", label: "Tamil" },
+];
+
+const SOURCE_LANGUAGES = [
+  { code: "hi", label: "Hindi" },
+  { code: "mr", label: "Marathi" },
+  { code: "auto", label: "Auto detect" },
 ];
 
 export default function RoomLobby({
@@ -12,6 +19,8 @@ export default function RoomLobby({
   onRoomIdChange,
   displayName,
   onDisplayNameChange,
+  sourceLanguage,
+  onSourceLanguageChange,
   targetLanguage,
   onTargetLanguageChange,
   onJoin,
@@ -51,6 +60,20 @@ export default function RoomLobby({
             onChange={(event) => onDisplayNameChange(event.target.value)}
             placeholder="Aarav"
           />
+        </label>
+
+        <label>
+          Speech language
+          <select
+            value={sourceLanguage}
+            onChange={(event) => onSourceLanguageChange(event.target.value)}
+          >
+            {SOURCE_LANGUAGES.map((language) => (
+              <option key={language.code} value={language.code}>
+                {language.label}
+              </option>
+            ))}
+          </select>
         </label>
 
         <label>
